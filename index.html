@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hangok - Gyakorló</title>
+<style>
+  /* Alap stílusok */
+  * {margin: 0; padding: 0; box-sizing: border-box;}
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    min-height: 100vh;
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .container {
+    max-width: 1200px; 
+    margin: 0 auto;
+    width: 100%;
+    padding: 20px;
+  }
+  
+  h1 {
+    color: white;
+    text-align: center;
+    font-size: 38px; 
+    margin-bottom: 5px;
+    font-weight: 700;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  
+  .subtitle {
+    color: rgba(255,255,255,0.95);
+    text-align: center;
+    font-size: 16px; 
+    margin-bottom: 25px;
+    font-weight: 300;
+  }
+  
+  /* Tabs stílusok */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px; 
+    margin-bottom: 30px; 
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #7e57c2 0%, #ab47bc 100%); 
+    border-radius: 15px;
+    padding: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  
+  .tab {
+    padding: 10px 22px; 
+    cursor: pointer;
+    border: none; 
+    background: transparent; 
+    border-radius: 12px; 
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 15px; 
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .tab:hover {
+    background: rgba(255,255,255,0.1); 
+    color: white;
+    transform: none; 
+    box-shadow: none;
+  }
+  
+  .tab.active {
+    background: white;
+    color: #764ba2;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+    transform: none;
+  }
+  
+  /* Tartalom területek */
+  .content {
+    display: none;
+  }
+  
+  .content.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+  }
+  
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  
+  /* Kártya stílus */
+  .card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px; 
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+  }
+  
+  .sentence {
+    background: linear-gradient(135deg, #a77ffc 0%, #6f42c1 100%); 
+    color: white;
+    padding: 40px 20px; 
+    border-radius: 15px;
+    margin-bottom: 30px; 
+    font-size: 60px; 
+    text-align: center;
+    font-weight: 900;
+    letter-spacing: 3px; 
+    box-shadow: 0 15px 40px rgba(111, 66, 193, 0.4);
+  }
+  
+  /* Kérdéscsoportok stílusa */
+  .question-group {
+    margin: 0; 
+    padding: 20px; 
+    background: #f8f8fa; 
+    border-radius: 12px;
+    border: 1px solid #e0e0e0; 
+    border-left: 4px solid #667eea; 
+    display: flex; 
+    flex-direction: column;
+    align-items: flex-start; 
+  }
+  
+  .questions-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px; 
+    margin-bottom: 20px;
+  }
+  
+  @media (max-width: 768px) {
+    .questions-container {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .question-label {
+    font-weight: 700;
+    margin-bottom: 15px; 
+    font-size: 15px;
+    color: #764ba2;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  
+  /* Gombok stílusa */
+  button {
+    margin: 5px; 
+    padding: 12px 25px; 
+    border: 2px solid #8e44ad; 
+    border-radius: 50px;
+    background: white;
+    color: #8e44ad;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(142, 68, 173, 0.1);
+  }
+  
+  button:hover {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); 
+    color: white;
+    transform: translateY(-2px); 
+    box-shadow: 0 6px 15px rgba(142, 68, 173, 0.3);
+  }
+  
+  button.selected {
+    background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%); 
+    color: white;
+    border-color: #ff7e5f;
+    box-shadow: 0 8px 20px rgba(255, 126, 95, 0.4);
+  }
+
+  /* Speciális stílus a helyes válasz jelöléséhez ellenőrzés után */
+  button.correct-answer {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%) !important; 
+    color: white !important;
+    border-color: #2ecc71 !important;
+  }
+  
+  .submit-btn {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); 
+    color: white;
+    border: none;
+    margin-top: 25px; 
+    padding: 15px 40px; 
+    font-size: 16px;
+    border-radius: 50px; 
+    box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+  }
+  
+  .submit-btn:hover {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    transform: translateY(-3px);
+  }
+  
+  .feedback {
+    font-weight: bold;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 18px;
+    padding: 15px;
+    border-radius: 12px;
+    animation: slideIn 0.5s ease;
+  }
+  
+  @keyframes slideIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  
+  /* Pontszámtábla stílus */
+  #scoreboard {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15); 
+    margin-top: 30px; 
+  }
+  
+  #scoreboard h2 {
+    color: #764ba2;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+  
+  .score-item {
+    display: inline-block;
+    margin: 10px 15px;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, rgba(118, 75, 162, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #764ba2;
+  }
+  
+  .score-number {
+    font-size: 28px;
+    color: #667eea;
+    display: block;
+    margin-top: 5px;
+  }
+  
+  #totalScore {
+    font-size: 20px;
+    font-weight: 800;
+    color: #e74c3c; 
+    margin-top: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.1) 0%, rgba(240, 147, 251, 0.1) 100%);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Hangok</h1>
+  <p class="subtitle">Interaktív Magyar Nyelv Gyakorló Platform</p>
+
+  <div class="tabs">
+    <div class="tab" onclick="showTab(0)"><span style="font-size: 1.2em;">🔤</span> Magánhangzók</div>
+    <div class="tab" onclick="showTab(1)"><span style="font-size: 1.2em;">📝</span> Hangrend</div>
+    <div class="tab active" onclick="showTab(2)"><span style="font-size: 1.2em;">🗣️</span> Mássalhangzók</div>
+  </div>
+
+  <div id="tab1" class="content"></div>
+  <div id="tab2" class="content"></div>
+  <div id="tab3" class="content active"></div>
+
+  <div id="scoreboard">
+    <h2>📊 Pontszámok</h2>
+    <div class="score-item">
+      Magánhangzók
+      <span class="score-number" id="score1">0</span>
+    </div>
+    <div class="score-item">
+      Hangrend
+      <span class="score-number" id="score2">0</span>
+    </div>
+    <div class="score-item">
+      Mássalhangzók
+      <span class="score-number" id="score3">0</span>
+    </div>
+    <br>
+    <button class='submit-btn' onclick="showTotalScore()" style="margin-top: 20px;">🏆 Összes Pontszám</button>
+    <div id="totalScore">🏆 Összes Pontszám: 0</div>
+  </div>
+</div>
+
+<script>
+const data = {
+  maganhangzok: [
+    {hang: 'a', hossz: 'rövid', ajak: 'ajakkerekítéses', mag: 'mély'},
+    {hang: 'á', hossz: 'hosszú', ajak: 'ajakréses', mag: 'mély'},
+    {hang: 'e', hossz: 'rövid', ajak: 'ajakréses', mag: 'magas'},
+    {hang: 'é', hossz: 'hosszú', ajak: 'ajakréses', mag: 'magas'},
+    {hang: 'i', hossz: 'rövid', ajak: 'ajakréses', mag: 'magas'},
+    {hang: 'í', hossz: 'hosszú', ajak: 'ajakréses', mag: 'magas'},
+    {hang: 'o', hossz: 'rövid', ajak: 'ajakkerekítéses', mag: 'mély'},
+    {hang: 'ó', hossz: 'hosszú', ajak: 'ajakkerekítéses', mag: 'mély'},
+    {hang: 'ö', hossz: 'rövid', ajak: 'ajakkerekítéses', mag: 'magas'},
+    {hang: 'ő', hossz: 'hosszú', ajak: 'ajakkerekítéses', mag: 'magas'},
+    {hang: 'u', hossz: 'rövid', ajak: 'ajakkerekítéses', mag: 'mély'},
+    {hang: 'ú', hossz: 'hosszú', ajak: 'ajakkerekítéses', mag: 'mély'},
+    {hang: 'ü', hossz: 'rövid', ajak: 'ajakkerekítéses', mag: 'magas'},
+    {hang: 'ű', hossz: 'hosszú', ajak: 'ajakkerekítéses', mag: 'magas'}
+  ],
+  
+  szavak: {
+    magas: ['víz', 'kékes', 'gyümölcs', 'fürdő', 'kötél', 'szürkeség', 'fügével', 'örömködik', 'erdőség', 'képes'],
+    mely: ['falu', 'házak', 'óra', 'barnás', 'párom', 'kulcsok', 'cukor', 'vonalzó', 'takarás', 'kútban', 'állatos', 'utazás', 'hajnal'],
+    vegyes: ['óriás', 'kávé', 'mandarin', 'gepárd', 'leopárd', 'április', 'vidám', 'fazék', 'papíros', 'udvarias'],
+    osszetett: ['napraforgó', 'könyvtár', 'körömápoló', 'szárazföldi', 'almafa', 'sajttál', 'háziállat', 'anyanyelvű', 'alultáplált', 'országhatár']
+  },
+  
+  massalhangzok: [
+    // Rövid, egyjegyűek
+    {hang: 'b', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'd', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'f', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'g', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'h', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'j', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'k', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'l', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'm', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'n', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'p', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'r', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 's', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 't', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'v', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'z', jegy: '1jegyű', hossz: 'rövid', zonge: 'zöngés'},
+
+    // Hosszú, egyjegyűek (duplázódnak)
+    {hang: 'bb', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'dd', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'ff', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'gg', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'jj', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'kk', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'll', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'mm', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'nn', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'pp', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'rr', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'ss', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'tt', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'vv', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'zz', jegy: '1jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+
+    // Rövid, kétjegyűek
+    {hang: 'cs', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'dz', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'gy', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'ly', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'ny', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngés'},
+    {hang: 'sz', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'ty', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngétlen'},
+    {hang: 'zs', jegy: '2jegyű', hossz: 'rövid', zonge: 'zöngés'},
+
+    // Hosszú, kétjegyűek
+    {hang: 'ccs', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'ddz', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'ggy', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'lly', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'nny', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+    {hang: 'ssz', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'tty', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngétlen'},
+    {hang: 'zzs', jegy: '2jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+
+    // Rövid, háromjegyűek
+    {hang: 'dzs', jegy: '3jegyű', hossz: 'rövid', zonge: 'zöngés'},
+
+    // Hosszú, háromjegyűek
+    {hang: 'ddzs', jegy: '3jegyű', hossz: 'hosszú', zonge: 'zöngés'},
+  ]
+};
+
+let scores = [0, 0, 0];
+let currentSelections = {hossz: null, ajak: null, mag: null};
+let currentMassalhangzoSelections = {jegy: null, hossz: null, zonge: null};
+let currentQuestion = null;
+
+const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// Keresd meg a megfelelő question-groupot a kategória címke alapján, és jelöld ki a gombot
+function selectButton(tabId, category, value) {
+  if (tabId === 'tab1') currentSelections[category] = value;
+  if (tabId === 'tab3') currentMassalhangzoSelections[category] = value;
+
+  const categoryLabelMap = {
+    hossz: 'Hosszúság',
+    ajak: 'Ajak',
+    mag: 'Magasság',
+    jegy: 'Jegyűség',
+    zonge: 'Zöngésség'
+  };
+  
+  const targetLabel = categoryLabelMap[category];
+  if (!targetLabel) return;
+  
+  // Keresd meg a megfelelő question-groupot az ID-n belül
+  const targetGroup = Array.from(document.querySelectorAll(`#${tabId} .question-group`))
+    .find(group => group.querySelector('.question-label').textContent.includes(targetLabel));
+  
+  if (targetGroup) {
+    // Csak az adott csoport gombjait válaszd ki/vegye le a kijelölést
+    targetGroup.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('selected', btn.textContent === value);
+      // Eltávolítja a helyes válasz jelölését, ha újra rákattintunk
+      btn.classList.remove('correct-answer'); 
+    });
+  }
+}
+
+function markCorrectButton(tabId, category, correctValue) {
+    const categoryLabelMap = {
+	    hossz: 'Hosszúság',
+	    ajak: 'Ajak',
+	    mag: 'Magasság',
+	    jegy: 'Jegyűség',
+	    zonge: 'Zöngésség'
+    };
+	
+    const targetLabel = categoryLabelMap[category];
+    if (!targetLabel) return;
+	
+    const targetGroup = Array.from(document.querySelectorAll(`#${tabId} .question-group`))
+	    .find(group => group.querySelector('.question-label').textContent.includes(targetLabel));
+	
+    if (targetGroup) {
+	    targetGroup.querySelectorAll('button').forEach(btn => {
+	 	    if (btn.textContent === correctValue) {
+            btn.classList.add('correct-answer');
+        }
+	    });
+    }
+}
+
+
+function renderTab1() {
+  const container = document.getElementById("tab1");
+  currentQuestion = pickRandom(data.maganhangzok);
+  currentSelections = {hossz: null, ajak: null, mag: null};
+  
+  container.innerHTML = `
+    <div class='card'>
+      <div class='sentence'>${currentQuestion.hang}</div>
+      
+      <div class='questions-container'>
+        <div class='question-group'>
+          <div class='question-label'>⏱️ Hosszúság</div>
+          <button onclick='selectButton("tab1", "hossz", "rövid")'>rövid</button>
+          <button onclick='selectButton("tab1", "hossz", "hosszú")'>hosszú</button>
+        </div>
+        
+        <div class='question-group'>
+          <div class='question-label'>👄 Ajak</div>
+          <button onclick='selectButton("tab1", "ajak", "ajakkerekítéses")'>ajakkerekítéses</button>
+          <button onclick='selectButton("tab1", "ajak", "ajakréses")'>ajakréses</button>
+        </div>
+        
+        <div class='question-group'>
+          <div class='question-label'>🎵 Magasság</div>
+          <button onclick='selectButton("tab1", "mag", "magas")'>magas</button>
+          <button onclick='selectButton("tab1", "mag", "mély")'>mély</button>
+        </div>
+      </div>
+      
+      <button class='submit-btn' onclick='checkTab1()'>✓ Ellenőrzés</button>
+      <div class='feedback'></div>
+    </div>
+  `;
+}
+
+function checkTab1() {
+  const feedback = document.querySelector("#tab1 .feedback");
+  // Ha már van visszajelzés (pl. helyes/hibás), ne futtassa újra
+  if (feedback.textContent.startsWith("✅") || feedback.textContent.startsWith("❌") || feedback.textContent.startsWith("⚠️")) return;
+
+  if (!currentSelections.hossz || !currentSelections.ajak || !currentSelections.mag) {
+    feedback.textContent = "⚠️ Kérlek, válaszd ki mind a három tulajdonságot!";
+    feedback.style.color = "#e74c3c";
+    return;
+  }
+  const correct =
+    currentSelections.hossz === currentQuestion.hossz &&
+    currentSelections.ajak === currentQuestion.ajak &&
+    currentSelections.mag === currentQuestion.mag;
+
+  // Letiltja az összes gombot a feedback megjelenése után
+  const buttons = document.querySelectorAll("#tab1 button:not(.submit-btn)");
+  buttons.forEach(btn => btn.disabled = true);
+  
+  if (correct) {
+    scores[0]++;
+    feedback.textContent = "✅ Helyes! Remek munka!";
+    feedback.style.color = "#27ae60"; 
+  } else {
+    feedback.textContent = `❌ Nem jó! Helyes: ${currentQuestion.hossz}, ${currentQuestion.ajak}, ${currentQuestion.mag}`;
+    feedback.style.color = "#e74c3c"; 
+    markCorrectButton("tab1", "hossz", currentQuestion.hossz);
+    markCorrectButton("tab1", "ajak", currentQuestion.ajak);
+    markCorrectButton("tab1", "mag", currentQuestion.mag);
+  }
+  updateScoreDisplay();
+  setTimeout(() => renderTab1(), 3000);
+}
+
+function renderTab2() {
+  const container = document.getElementById("tab2");
+  const types = Object.keys(data.szavak);
+  const type = pickRandom(types);
+  const word = pickRandom(data.szavak[type]);
+  
+  const typeNames = {
+    magas: 'magas',
+    mely: 'mély',
+    vegyes: 'vegyes',
+    osszetett: 'összetett szó'
+  };
+  
+  // Véletlenszerű sorrend a gomboknak
+  const shuffledTypes = types.sort(() => Math.random() - 0.5);
+  
+  container.innerHTML = `
+    <div class='card'>
+      <div class='sentence'>${word}</div>
+      <div class='question-group'>
+        <div class='question-label'>🎼 Milyen hangrendű ez a szó?</div>
+        ${shuffledTypes.map(t => `<button onclick='checkAnswer(this,"${type}","${t}",1)'>${typeNames[t]}</button>`).join('')}
+      </div>
+      <div class='feedback'></div>
+    </div>
+  `;
+}
+
+function checkAnswer(btn, correct, chosen, tabIndex) {
+  const parent = btn.parentElement.parentElement;
+  const feedback = parent.querySelector(".feedback");
+  if (feedback.textContent.startsWith("✅") || feedback.textContent.startsWith("❌") || feedback.textContent.startsWith("⚠️")) return;
+  
+  const typeNames = {
+    magas: 'magas',
+    mely: 'mély',
+    vegyes: 'vegyes',
+    osszetett: 'összetett szó'
+  };
+  
+  const allButtons = Array.from(btn.parentElement.querySelectorAll('button'));
+  allButtons.forEach(b => b.disabled = true); // Gombok letiltása
+
+  if (correct === chosen) {
+    scores[tabIndex]++;
+    feedback.textContent = "✅ Helyes! Kiváló!";
+    feedback.style.color = "#27ae60";
+    btn.classList.add('correct-answer');
+  } else {
+    feedback.textContent = `❌ Nem jó! Helyes válasz: ${typeNames[correct]}`;
+    feedback.style.color = "#e74c3c";
+    // Jelölje be a helyes gombot is
+    const correctAnswerButton = allButtons.find(b => b.textContent.toLowerCase() === typeNames[correct]);
+    if (correctAnswerButton) {
+      correctAnswerButton.classList.add('correct-answer');
+    }
+  }
+  updateScoreDisplay();
+  setTimeout(() => renderTab2(), 2500);
+}
+
+
+function renderTab3() {
+  const container = document.getElementById("tab3");
+  currentQuestion = pickRandom(data.massalhangzok);
+  currentMassalhangzoSelections = {jegy: null, hossz: null, zonge: null};
+  
+  // A jegyűség opciók a magyar ábécének megfelelően
+  const jegyOptions = ['1jegyű', '2jegyű', '3jegyű'];
+  const shuffledJegyOptions = jegyOptions.sort(() => Math.random() - 0.5);
+  
+  container.innerHTML = `
+    <div class='card'>
+      <div class='sentence'>${currentQuestion.hang}</div>
+      
+      <div class='questions-container'>
+        <div class='question-group'>
+          <div class='question-label'>🔢 Jegyűség</div>
+          ${shuffledJegyOptions.map(j => `<button onclick='selectButton("tab3", "jegy", "${j}")'>${j}</button>`).join('')}
+        </div>
+        
+        <div class='question-group'>
+          <div class='question-label'>⏱️ Hosszúság</div>
+          <button onclick='selectButton("tab3", "hossz", "rövid")'>rövid</button>
+          <button onclick='selectButton("tab3", "hossz", "hosszú")'>hosszú</button>
+        </div>
+        
+        <div class='question-group'>
+          <div class='question-label'>🔊 Zöngésség</div>
+          <button onclick='selectButton("tab3", "zonge", "zöngés")'>zöngés</button>
+          <button onclick='selectButton("tab3", "zonge", "zöngétlen")'>zöngétlen</button>
+        </div>
+      </div>
+      
+      <button class='submit-btn' onclick='checkTab3()'>✓ Ellenőrzés</button>
+      <div class='feedback'></div>
+    </div>
+  `;
+}
+
+function checkTab3() {
+  const feedback = document.querySelector("#tab3 .feedback");
+  if (feedback.textContent.startsWith("✅") || feedback.textContent.startsWith("❌") || feedback.textContent.startsWith("⚠️")) return;
+  
+  if (!currentMassalhangzoSelections.jegy || !currentMassalhangzoSelections.hossz || !currentMassalhangzoSelections.zonge) {
+    feedback.textContent = "⚠️ Kérlek, válaszd ki mind a három tulajdonságot!";
+    feedback.style.color = "#e74c3c";
+    return;
+  }
+  
+  const correct = 
+    currentMassalhangzoSelections.jegy === currentQuestion.jegy &&
+    currentMassalhangzoSelections.hossz === currentQuestion.hossz &&
+    currentMassalhangzoSelections.zonge === currentQuestion.zonge;
+  
+  const buttons = document.querySelectorAll("#tab3 button:not(.submit-btn)");
+  buttons.forEach(btn => btn.disabled = true);
+  
+  if (correct) {
+    scores[2]++;
+    feedback.textContent = "✅ Helyes! Nagyszerű!";
+    feedback.style.color = "#27ae60";
+  } else {
+    feedback.textContent = `❌ Nem jó! Helyes: ${currentQuestion.jegy}, ${currentQuestion.hossz}, ${currentQuestion.zonge}`;
+    feedback.style.color = "#e74c3c";
+    // Válasz megjelenítése a gombokon is
+    markCorrectButton("tab3", "jegy", currentQuestion.jegy);
+    markCorrectButton("tab3", "hossz", currentQuestion.hossz);
+    markCorrectButton("tab3", "zonge", currentQuestion.zonge);
+  }
+  updateScoreDisplay();
+  setTimeout(() => renderTab3(), 3000);
+}
+
+
+function updateScoreDisplay() {
+  for (let i = 0; i < 3; i++) {
+    document.getElementById(`score${i+1}`).textContent = scores[i];
+  }
+  showTotalScore(); 
+}
+
+function showTotalScore() {
+  const total = scores.reduce((a,b)=>a+b,0);
+  document.getElementById("totalScore").textContent = `🏆 Összes Pontszám: ${total}`;
+}
+
+function showTab(i) {
+  document.querySelectorAll(".tab").forEach((t,idx)=>t.classList.toggle("active", idx===i));
+  document.querySelectorAll(".content").forEach((c,idx)=>c.classList.toggle("active", idx===i));
+  // Újrarendereli az aktuális fület, hogy új feladatot kapjon a felhasználó
+  [renderTab1, renderTab2, renderTab3][i]();
+}
+
+// Indítás: A harmadik fül (index 2) aktív a HTML-ben, azt rendereljük.
+showTab(2);
+updateScoreDisplay(); 
+</script>
+
+</body>
+</html>
